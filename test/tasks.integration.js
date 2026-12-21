@@ -71,7 +71,7 @@ test('real DSH three levels: guarded executor, independent coordinator, availabl
  assert.equal(manager.session.header.cwd,root,'coordinator belongs to the main conversation workspace');
  assert.equal(child.session.header.cwd,root,'executor inherits the coordinator workspace');
  assert.equal(child.session.header.parentSession,coord.session);assert.equal(manager.session.header.parentSession,undefined,'coordinator is an independent native session');
- assert.ok(env.ctx.tools.guardReason({name:'subagent',agent:child}));assert.ok(env.ctx.tools.guardReason({name:'jand_arm',agent:manager}));
+ assert.ok(env.ctx.tools.checkGuards({name:'subagent',agent:child}));assert.ok(env.ctx.tools.checkGuards({name:'jand_arm',agent:manager}));
  assert.equal(env.parent.status,'idle');env.parent.followup(input('Local additional requirement while executor runs'));await env.parent.whenIdle();assert.equal(execSteps,1);
  const before=env.parent.session.snapshotEvents().length;release();
  await until(()=>env.ledger.scopes()[0].tasks[run.task].state==='completed');await until(()=>env.ledger.scopes()[0].coordinator.state==='stopped');

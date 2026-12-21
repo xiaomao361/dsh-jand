@@ -1,10 +1,13 @@
 // DeepSeek Harness compatibility is only verified against one release. The
 // version is read best-effort from the hosting context; when it cannot be read,
 // the settings page still states the tested baseline instead of guessing.
-export const TESTED_HARNESS = '0.2.1-rc.5';
+export const TESTED_HARNESS = '0.3.0-rc.4';
 
 export function detectHarness(ctx) {
   const readers = [
+    () => ctx?.get?.('pluginPackages')?.resolution?.entries?.find(
+      entry => entry.scope === 'installation' && entry.name === '@deepseek-ai/dsh'
+    )?.version,
     () => ctx?.app?.version,
     () => ctx?.get?.('app')?.version,
     () => ctx?.get?.('version'),

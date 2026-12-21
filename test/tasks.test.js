@@ -15,6 +15,38 @@ function fixture(t,{depth=2,cancel=true}={}){
  t.after(async()=>{await tasks.dispose();fs.rmSync(root,{recursive:true,force:true});});return {tasks,parent,root,ctx,agents};
 }
 const options={skip:!binary};
+test('activation uses the selected host contract once and never retries an uncertain launch', async t=>{
+ const {tasks,parent,ctx}=fixture(t);
+ const request={parent,maxDepth:1,prompt:[{type:'text',text:'fixture'}]};
+ const spec={provider:'spawn',childId:'reserved',delivery:'caller',signal:new AbortController().signal};
+ const calls=[];
+ ctx.subagents.startActivation=async input=>{calls.push(input);throw Error('uncertain');};
+ await assert.rejects(tasks.startActivation({...spec,request}),/uncertain/);
+ ctx.subagents.getProvider=()=>({continuable:true,capabilities:{depthLimit:true}});
+ delete ctx.subagents.drainChildren;
+ await assert.rejects(tasks.startActivation({...spec,request}),/uncertain/);
+ assert.deepEqual(calls,[{...spec,request},{...spec,...request}]);
+ assert.equal(tasks.capability(parent).cancel,true);
+ delete ctx.subagents.drainDescendants;
+ assert.equal(tasks.capability(parent).cancel,false);
+});
+
+test('a failed DSH 0.3 activation disposal keeps the reserved coordinator unknown',options,async t=>{
+ const {tasks,parent,ctx}=fixture(t);
+ ctx.subagents.getProvider=()=>({continuable:true,capabilities:{depthLimit:true}});
+ delete ctx.subagents.drainChildren;
+ let disposed=0;
+ ctx.subagents.startActivation=async ({childId})=>({
+  childId,result:new Promise(()=>{}),dispose:async()=>{disposed++;throw Error('unconfirmed');}
+ });
+ const a={chat:'c',phase:'p',event:'e',text:'bounded fixture'};
+ await tasks.submit(a,parent);
+ assert.equal((await tasks.coordinate(a,parent)).outcome,'started');
+ const stopped=await tasks.stop(a,parent);
+ assert.equal(disposed,1);
+ assert.equal(stopped.halted,true);
+ assert.equal(stopped.coordinator.state,'unknown');
+});
 test('release controller resolves lazily and validates its pin',options,()=>{
  let pin;const ledger=new TaskLedger({root:os.tmpdir(),resolveController:()=>pin});
  assert.equal(ledger.probe().available,false);

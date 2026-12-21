@@ -1,6 +1,6 @@
 {
   "name": "@xiaomao361/dsh-jand",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "type": "module",
   "description": "Durable cross-device jand conversations using native DeepSeek Harness jobs",
   "exports": {
@@ -27,6 +27,7 @@
     "docs/RELEASE_0.5.3.md",
     "docs/RELEASE_0.5.4.md",
     "docs/RELEASE_0.5.5.md",
+    "docs/RELEASE_0.5.6.md",
     "docs/DOWNLOAD_MIRROR.md",
     "scripts/check-mirror.mjs"
   ],
@@ -68,5 +69,29 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.5 || >=0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.5 || >=0.3.0-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.1-rc.5 || >=0.3.0-0",
+    "@deepseek-ai/schemastery": "^3.0.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-typert-protocol": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
   }
 }

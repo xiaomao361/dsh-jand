@@ -7,7 +7,11 @@ export async function disposeRuntime(ctx) {
 export async function runtime(adapter) {
   const ctx = new Context();
   const fibers=[]; fibersByContext.set(ctx,fibers);
-  const packages = ['dsh-llm','dsh-session','dsh-system-prompt','dsh-tools','dsh-session-projection','dsh-agent','dsh-jobs-local','dsh-agent-loop','dsh-tool-jobs'];
+  const packages = [
+    'dsh-llm', 'dsh-session-store', 'dsh-session-data-persisted', 'dsh-session-projection',
+    'dsh-system-prompt', 'dsh-tools', 'dsh-tool-registry-native',
+    'dsh-agent', 'dsh-jobs-local', 'dsh-agent-loop', 'dsh-tool-jobs',
+  ];
   for (const name of packages) {
     const mod = await import(`@deepseek-ai/${name}`);
     const fiber = ctx.plugin(mod.default ?? mod, name === 'dsh-system-prompt' ? {includeHarnessIdentity:false,includeRuntimeContext:false} : {});

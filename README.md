@@ -1,19 +1,25 @@
 # dsh-jand
 
-<img src="assets/icon-180.png" alt="dsh-jand icon" width="96">
+<img src="https://raw.githubusercontent.com/xiaomao361/dsh-jand/main/assets/icon-180.png" alt="dsh-jand icon" width="96">
 
 dsh-jand is a DeepSeek Harness plugin for encrypted file handoffs and cross-device agent collaboration. It uses the [Jand CLI](https://github.com/jaredchao/jand) for transport and DeepSeek Harness for background reception and managed task execution.
+
+## Version 0.5.6
+
+This release fixes the settings page when a linked checkout contains older Harness dependencies. It also updates managed task startup and cancellation for DSH 0.3. The pinned Jand kernel stays at 0.5.0. [Release notes](https://github.com/xiaomao361/dsh-jand/blob/v0.5.6/docs/RELEASE_0.5.6.md)
 
 ## Install
 
 Download the package for a specific version from npm:
 
 ```sh
-npm pack @xiaomao361/dsh-jand@0.5.5 --registry=https://registry.npmjs.org
-tar -xzf xiaomao361-dsh-jand-0.5.5.tgz
+npm pack @xiaomao361/dsh-jand@0.5.6 --registry=https://registry.npmjs.org
+tar -xzf xiaomao361-dsh-jand-0.5.6.tgz
 ```
 
-In the target DeepSeek Harness profile, ask the agent to install the extracted `package` directory with `install_bundle`, then reload the profile. In Settings, open **jand collaboration** to check the Relay and kernel status. Desktop testing used DeepSeek Harness 0.2.1-rc.5 on macOS arm64.
+In the target DeepSeek Harness profile, ask the agent to install the extracted `package` directory with `install_bundle`, then reload the profile. In Settings, open **jand collaboration** to check the Relay and kernel status. Automated tests used the DeepSeek Harness 0.3.0-rc.4 runtime on macOS arm64. Finish active work before restarting Harness to reload a linked plugin. Keep only one copy enabled per profile.
+
+For offline installation, use the `plugin-npm` entry in the [download index](https://jand.zhou-wei.com/downloads/index.json). Check the archive against its SHA-256 before extracting it. The separate `plugin-candidate` build uses a different package name. [Mirror details](https://github.com/xiaomao361/dsh-jand/blob/v0.5.6/docs/DOWNLOAD_MIRROR.md)
 
 ## Screenshots
 
@@ -33,13 +39,13 @@ The default public Relay accepts anonymous invitations. A self-hosted Relay can 
 
 ## Runtime and data
 
-The plugin pins Jand 0.5.0 and downloads the matching kernel on demand. It verifies SHA-256 for both the archive and executable. The official GitHub release is the primary source; a hash-equal copy on the relay host is used when the primary fails, each source is retried once, and integrity failures never fall back silently. If neither origin is reachable, Settings accepts an absolute path to the official archive or the extracted runtime and enforces the same hashes; modified files are refused. Kernel assets are available for macOS arm64/x64, Linux arm64/x64 and Windows x64. Windows ARM64 has no published asset and is reported before any collaboration action. Only macOS arm64 was exercised on a device for this release.
+The plugin pins Jand 0.5.0 and downloads the matching kernel on demand. It verifies SHA-256 for both the archive and executable. The official GitHub release is the primary source; a hash-equal copy on the relay host is used when the primary fails, each source is retried once, and integrity failures never fall back silently. If neither origin is reachable, Settings accepts an absolute path to the official archive or the extracted runtime and enforces the same hashes; modified files are refused. Kernel assets are available for macOS arm64/x64, Linux arm64/x64 and Windows x64. Windows ARM64 has no published asset and is reported before any collaboration action. Testing for this release covered macOS arm64.
 
 The default data directory is `~/.dsh-jand`. It contains collaboration history, receiver state and task records. The default controller admits one coordinator. Once a phase settles, the slot is released after the host confirms the coordinator has exited. Task status is available by query.
 
 ## Development
 
-Use Node.js 22 or later. Integration tests require the DeepSeek Harness runtime modules to be resolvable from this checkout.
+Use Node.js 22 or later with the full DSH 0.3.0-rc.4 runtime modules available to this checkout. The host supplies the peer dependencies at runtime.
 
 ```sh
 npm install --prefix .local/ui-test --ignore-scripts --no-package-lock react@19.2.0 react-dom@19.2.0 react-test-renderer@19.2.0
@@ -51,4 +57,4 @@ JAND_SOURCE_ROOT=/path/to/jand npm run test:tasks
 npm run pack:local
 ```
 
-Use the Jand source revision identified in [the kernel manifest](kernel/manifest.json) for the task tests. See the [architecture](docs/ARCHITECTURE.md) and [0.5.5 release notes](https://github.com/xiaomao361/dsh-jand/blob/main/docs/RELEASE_0.5.5.md) for details.
+Use the Jand source revision identified in [the kernel manifest](https://github.com/xiaomao361/dsh-jand/blob/v0.5.6/kernel/manifest.json) for the task tests. See the [architecture](https://github.com/xiaomao361/dsh-jand/blob/v0.5.6/docs/ARCHITECTURE.md) for details.

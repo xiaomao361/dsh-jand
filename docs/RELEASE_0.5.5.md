@@ -39,7 +39,7 @@ SHA-256。
 ## 验证
 
 - `npm test`：87 项，80 通过、7 跳过（需要真实内核的用例），0 失败。
-- `npm run test:tasks`（用 `/Volumes/E61/jand` 源码现场构建内核）：
+- `npm run test:tasks`（用本地 Jand 源码现场构建内核）：
   15/15 通过，含既有派发/停止/并发准入集成用例。
 - 新增用例锁定回归：控制监控 tick 不调用 `scopes()`（不 spawn 内核）、同一
   `control_id` 只处理一次、未 halted 的 scope 不被停止、读不到的记录报

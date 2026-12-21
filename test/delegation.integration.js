@@ -84,12 +84,12 @@ test('native cancel returns promptly and cancellation completion stays distinct 
   handle=await ctx.agents.create({sessionId:'cancel-coordinator-fixture',agentOptions:{provider:'fixture',model:'fixture'},cwd:root});
   const parent=handle.agent,signal=new AbortController().signal;
   const started=await ctx.tools.get('subagent',parent).execute({description:'Cancelable fixed child task',prompt:'CHILD_CANCEL_TASK: Wait for native cancellation. Do not start descendants.'},{agent:parent,signal});
-  assert.equal(started.kind,'activation');assert.ok(started.subagentId);
+  assert.equal(started.kind,'activation');assert.ok(started.name);
   await until(()=>childStarted);assert.equal(parent.status,'idle');
-  const canceled=await ctx.tools.get('interrupt_agent',parent).execute({agent_id:started.subagentId},{agent:parent,signal});
+  const canceled=await ctx.tools.get('interrupt_agent',parent).execute({agent:started.name},{agent:parent,signal});
   assert.deepEqual(canceled,{accepted:true},'native cancel result is a request acknowledgement');
   await until(()=>childAborted);
-  await until(()=>parent.session.snapshotEvents().some(e=>e.type==='agent/inbox/spliced'&&JSON.stringify(e.data).includes(started.subagentId)));
+  await until(()=>parent.session.snapshotEvents().some(e=>e.type==='agent/inbox/spliced'&&JSON.stringify(e.data).includes(started.name)));
   await parent.whenIdle();
   const log=JSON.stringify(parent.session.snapshotEvents());
   assert.ok(!log.includes('Unexpected task success'));

@@ -5,7 +5,7 @@
 //
 //   node scripts/check-mirror.mjs
 //   node scripts/check-mirror.mjs --download
-//   node scripts/check-mirror.mjs --package dist/local-dsh-jand-0.5.3.tgz
+//   node scripts/check-mirror.mjs --package dist/xiaomao361-dsh-jand-0.5.6.tgz
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -76,13 +76,15 @@ const packagePath = option('package');
 if (packagePath) {
   const file = path.resolve(root, packagePath);
   const digest = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
-  const entry = index.artifacts.find(item => item.kind === 'plugin-candidate' && item.version === version);
+  const {name, version} = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const kind = name === '@local/dsh-jand' ? 'plugin-candidate' : 'plugin-npm';
+  const entry = index.artifacts.find(item => item.kind === kind && item.version === version);
   console.log(`\npackage ${path.basename(file)} (${version})`);
-  if (!entry) fail(`la version ${version} has no plugin-candidate entry in the index`);
+  if (!entry) fail(`version ${version} has no ${kind} entry in the index`);
+  else if (entry.url !== `https://jand.zhou-wei.com/downloads/dsh-jand/v${version}/${digest}/${path.basename(file)}`) fail('package URL must include the version, full digest and file name');
   else if (entry.sha256 !== digest) fail(`index sha256 ${entry.sha256} differs from this file ${digest}; re-upload it and regenerate the index`);
   else if (entry.size !== undefined && entry.size !== fs.statSync(file).size) fail(`index size ${entry.size} differs from this file ${fs.statSync(file).size}`);
-  else console.log('  ok   the published candidate matches this file');
+  else console.log('  ok   the indexed package matches this file');
 }
 
 console.log('');

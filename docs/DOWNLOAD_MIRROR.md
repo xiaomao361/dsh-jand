@@ -1,10 +1,22 @@
 # 备用下载源
 
-2026-11-05，在现有 `https://jand.zhou-wei.com` 上增加独立的静态下载路径。
+## 0.5.6 离线安装与校验
 
-- 内核：`/downloads/jand/v0.5.0/`，含五个平台的官方归档、`manifest.json` 和 `SHA256SUMS.txt`。
-- 插件候选包：`/downloads/dsh-jand/v0.5.4/<完整 SHA-256>/local-dsh-jand-0.5.4.tgz`，同目录提供 `SHA256SUMS.txt`。哈希目录区分同版本候选，不覆盖旧包。
-- 文件索引：`/downloads/index.json`；准确列出本次软件包的 URL、大小及 SHA-256。
+访问[公网下载索引](https://jand.zhou-wei.com/downloads/index.json)，按 `kind` 和
+`version` 选择与当前安装一致的条目。两个包共用 jand 0.5.0 内核。
+
+| 用途 | 索引类型 | 包名 | 文件 |
+| --- | --- | --- | --- |
+| 插件市场和 npm | `plugin-npm` | `@xiaomao361/dsh-jand` | `xiaomao361-dsh-jand-0.5.6.tgz` |
+| 本地开发 | `plugin-candidate` | `@local/dsh-jand` | `local-dsh-jand-0.5.6.tgz` |
+
+归档位于 `/downloads/dsh-jand/v0.5.6/<完整 SHA-256>/`。每个目录另有
+`SHA256SUMS.txt`。下载后核对索引中的字节数、SHA-256 与校验清单。
+使用 macOS 时可在文件所在目录运行 `shasum -a 256 -c SHA256SUMS.txt`。
+解压后用 DSH 的 `install_bundle` 安装 `package` 目录，每个 profile 只启用一份。
+
+内核继续使用 `/downloads/jand/v0.5.0/` 下五个平台的归档、清单和校验文件。
+索引还服务其他版本的独立客户端，插件只使用自己随包固定的版本。
 
 ## 下载策略
 
@@ -19,7 +31,7 @@ GitHub 为主源；每个来源先自动重试一次（间隔 1 秒），传输�
 
 `npm run check:mirror` 比对 `/downloads/index.json` 与本包清单的地址与哈希；
 `--download --platform win32-x64` 真实下载并核对归档与解出二进制；
-`--package <tgz>` 核对候选包哈希。索引里登记的包哈希必须等于最终上传的文件。
+`--package <tgz>` 按本仓库包名核对版本路径、文件名、大小和哈希。
 
 ## 归档与备份
 
@@ -33,7 +45,7 @@ GitHub 为主源；每个来源先自动重试一次（间隔 1 秒），传输�
 
 静态根目录 `/srv/jand-downloads`；Nginx 的 `location ^~ /downloads/` 使用该根目录，只接受 GET/HEAD，关闭目录索引，找不到的文件返回 404，不落到 Relay 代理。
 
-本次 Nginx 配置原件保存于 `/var/backups/jand-downloads-20261105/jand.conf`，已逐字节比较。新增位置前后均执行 `nginx -t`，只重载 Nginx，没有重启 Relay；内核、Relay 配置、访问策略与数据均未改动。
+2026-11-05 启用下载服务时的 Nginx 配置原件保存于 `/var/backups/jand-downloads-20261105/jand.conf`，已逐字节比较。新增位置前后均执行 `nginx -t`，只重载 Nginx，没有重启 Relay；内核、Relay 配置、访问策略与数据均未改动。
 
 后续版本先按发行清单验证归档和包内二进制，再上传新版本目录、从公网读回并核对哈希，最后更新插件清单。此实现不会自动同步未来 GitHub 发行版。
 

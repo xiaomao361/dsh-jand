@@ -34,13 +34,15 @@ with tarfile.open(output) as tar:
     for asset in manifest['targets'].values():
         if not asset['archive_url'].startswith('https://') or len(asset['archive_sha256']) != 64 or len(asset['binary_sha256']) != 64 or 'file' in asset:
             raise SystemExit('Invalid download-only runtime entry')
-    for name in ['README.md','docs/RELEASE_0.5.1.md','docs/ARCHITECTURE.md','icon.svg','locale/zh.json','index.js','client.js','src/worker.js']:
+    for name in ['README.md','docs/DOWNLOAD_MIRROR.md','docs/ARCHITECTURE.md','icon.svg','locale/zh.json','index.js','client.js','src/worker.js']:
         if 'package/' + name not in names:
             raise SystemExit('Required package resource is missing: ' + name)
     icon = ET.fromstring(tar.extractfile('package/icon.svg').read())
     if icon.tag != '{http://www.w3.org/2000/svg}svg' or 'viewBox' not in icon.attrib:
         raise SystemExit('Invalid SVG resource')
     package = json.load(tar.extractfile('package/package.json'))
+    if 'package/docs/RELEASE_' + package['version'] + '.md' not in names:
+        raise SystemExit('Current release notes are missing')
     if not package.get('dsh',{}).get('client') or package['exports'].get('./client') != './client.js':
         raise SystemExit('Native Client metadata is missing')
 digest = hashlib.sha256(output.read_bytes()).hexdigest()

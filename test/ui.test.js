@@ -182,10 +182,10 @@ test('progress without a declared size still reports what arrived',async()=>{
 });
 
 test('settings state the harness compatibility baseline instead of implying full support',async()=>{
-  const panel=await mount({status:status({harness:{version:null,tested:'0.2.1-rc.5',state:'unknown'}}),conversations:[]});
+  const panel=await mount({status:status({harness:{version:null,tested:'0.3.0-rc.4',state:'unknown'}}),conversations:[]});
   button(await panel.paint(),t('manage')).props.onClick();
-  assert.match(joined(await panel.paint()),/兼容性基于 DSH 0\.2\.1-rc\.5 实测/);
-  const other=await mount({status:status({harness:{version:'0.3.0',tested:'0.2.1-rc.5',state:'untested'}}),conversations:[]});
+  assert.match(joined(await panel.paint()),/兼容性基于 DSH 0\.3\.0-rc\.4 实测/);
+  const other=await mount({status:status({harness:{version:'0.3.0',tested:'0.3.0-rc.4',state:'untested'}}),conversations:[]});
   button(await other.paint(),t('manage')).props.onClick();
-  assert.match(joined(await other.paint()),/当前 DSH 0\.3\.0，兼容性只基于 0\.2\.1-rc\.5 实测/);
+  assert.match(joined(await other.paint()),/当前 DSH 0\.3\.0，兼容性只基于 0\.3\.0-rc\.4 实测/);
 });

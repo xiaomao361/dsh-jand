@@ -30,6 +30,8 @@ test('harness detection is best effort and never throws',()=>{
   assert.equal(detectHarness({get(){throw new Error('missing');}}),null);
   assert.equal(detectHarness(undefined),null);
   assert.equal(harnessState(null),'unknown');
+  assert.equal(TESTED_HARNESS,'0.3.0-rc.4');
   assert.equal(harnessState(TESTED_HARNESS),'tested');
+  assert.equal(harnessState('0.2.1-rc.5'),'untested');
   assert.equal(harnessState('9.9.9'),'untested');
 });
